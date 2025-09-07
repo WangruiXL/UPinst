@@ -1,0 +1,34 @@
+_base_='../rtmdet/rtmdet-ins_s_8xb32-300e_coco.py'
+checkpoint = 'https://download.openmmlab.com/mmsegmentation/v0.5/pretrain/segformer/mit_b0_20220624-7e0fe6dd.pth'  # b0
+custom_imports = dict(imports=['mmseg.models'], allow_failed_imports=False)
+model=dict(
+backbone=dict(
+        _delete_=True,
+        init_cfg=dict(type='Pretrained', checkpoint=checkpoint),
+        type='mmseg.MixVisionTransformer',
+        in_channels=3,
+        embed_dims=32,
+        # embed_dims=64,
+        num_stages=4,
+        # num_heads=[1, 2, 5, 8],
+        # num_layers=[3, 4, 6, 3],
+        num_layers=[2, 2, 2, 2],
+        num_heads=[1, 2, 5, 8],
+        patch_sizes=[7, 3, 3, 3],
+        sr_ratios=[8, 4, 2, 1],
+        out_indices=(1, 2, 3),
+        mlp_ratio=4,
+        qkv_bias=True,
+        drop_rate=0.0,
+        attn_drop_rate=0.0,
+        drop_path_rate=0.1,),
+    neck=dict(
+        type='CSPNeXtGAFPN',
+        in_channels=[64, 160, 256],
+        out_channels=128,
+        num_csp_blocks=1,
+        expand_ratio=0.5,
+        norm_cfg=dict(type='SyncBN'),
+        act_cfg=dict(type='SiLU', inplace=True)
+    )
+)
